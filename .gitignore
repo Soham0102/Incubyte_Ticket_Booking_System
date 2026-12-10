@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment variables — never commit secrets
+.env
+
+# Coverage
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+
+# Prisma
+*.db
+*.db-journal
+
+# AI tool caches
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+prisma7.config.ts
