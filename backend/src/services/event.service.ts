@@ -1,22 +1,20 @@
-import { Category } from '@prisma/client';
 import { prisma } from '../prisma';
 import { BadRequestError, ConflictError, NotFoundError } from '../utils/errors';
 import { CreateEventInput, UpdateEventInput, EventSearchQuery } from '../types';
 
-const VALID_CATEGORIES = Object.values(Category);
+// SQLite stores these as plain strings; validate at the app level
+const VALID_CATEGORIES = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER'] as const;
+type Category = typeof VALID_CATEGORIES[number];
 
 export class EventService {
   async createEvent(input: CreateEventInput) {
     const { code, name, venue, category, dateTime, ticketPrice, seatsAvailable } = input;
 
-    // Validate category
-    if (!VALID_CATEGORIES.includes(category as Category)) {
+    if (!(VALID_CATEGORIES as readonly string[]).includes(category)) {
       throw new BadRequestError(
         `Invalid category. Must be one of: ${VALID_CATEGORIES.join(', ')}`
       );
     }
-
-    // Validate numeric fields
     if (ticketPrice < 0) {
       throw new BadRequestError('Ticket price must be non-negative');
     }
@@ -24,7 +22,6 @@ export class EventService {
       throw new BadRequestError('Seats available must be non-negative');
     }
 
-    // Enforce unique code
     const existing = await prisma.event.findUnique({ where: { code } });
     if (existing) {
       throw new ConflictError(`Event code "${code}" is already in use`);
@@ -35,7 +32,7 @@ export class EventService {
         code,
         name,
         venue,
-        category: category as Category,
+        category,
         dateTime: new Date(dateTime),
         ticketPrice,
         seatsAvailable,
@@ -49,7 +46,6 @@ export class EventService {
       throw new NotFoundError('Event not found');
     }
 
-    // If the code is being changed, ensure uniqueness
     if (input.code && input.code !== event.code) {
       const conflict = await prisma.event.findUnique({ where: { code: input.code } });
       if (conflict) {
@@ -57,13 +53,11 @@ export class EventService {
       }
     }
 
-    // Validate category if provided
-    if (input.category && !VALID_CATEGORIES.includes(input.category as Category)) {
+    if (input.category && !(VALID_CATEGORIES as readonly string[]).includes(input.category)) {
       throw new BadRequestError(
         `Invalid category. Must be one of: ${VALID_CATEGORIES.join(', ')}`
       );
     }
-
     if (input.ticketPrice !== undefined && input.ticketPrice < 0) {
       throw new BadRequestError('Ticket price must be non-negative');
     }
@@ -74,12 +68,12 @@ export class EventService {
     return prisma.event.update({
       where: { id },
       data: {
-        ...(input.code && { code: input.code }),
-        ...(input.name && { name: input.name }),
-        ...(input.venue && { venue: input.venue }),
-        ...(input.category && { category: input.category as Category }),
-        ...(input.dateTime && { dateTime: new Date(input.dateTime) }),
-        ...(input.ticketPrice !== undefined && { ticketPrice: input.ticketPrice }),
+        ...(input.code      && { code: input.code }),
+        ...(input.name      && { name: input.name }),
+        ...(input.venue     && { venue: input.venue }),
+        ...(input.category  && { category: input.category }),
+        ...(input.dateTime  && { dateTime: new Date(input.dateTime) }),
+        ...(input.ticketPrice  !== undefined && { ticketPrice: input.ticketPrice }),
         ...(input.seatsAvailable !== undefined && { seatsAvailable: input.seatsAvailable }),
       },
     });
@@ -95,37 +89,29 @@ export class EventService {
 
   async listEvents() {
     return prisma.event.findMany({
-      where: {
-        dateTime: { gte: new Date() },
-      },
+      where: { dateTime: { gte: new Date() } },
       orderBy: { dateTime: 'asc' },
     });
   }
 
   async searchEvents(query: EventSearchQuery) {
+    // SQLite: contains is already case-insensitive by default for ASCII;
+    // drop the 'mode' option which is PostgreSQL-only.
     const where: Record<string, unknown> = {
       dateTime: { gte: new Date() },
     };
 
-    if (query.name) {
-      where['name'] = { contains: query.name, mode: 'insensitive' };
-    }
-    if (query.venue) {
-      where['venue'] = { contains: query.venue, mode: 'insensitive' };
-    }
-    if (query.category) {
-      where['category'] = query.category;
-    }
+    if (query.name)     where['name']     = { contains: query.name };
+    if (query.venue)    where['venue']    = { contains: query.venue };
+    if (query.category) where['category'] = query.category;
 
-    // Date range
     if (query.dateFrom || query.dateTo) {
       where['dateTime'] = {
         ...(query.dateFrom ? { gte: new Date(query.dateFrom) } : {}),
-        ...(query.dateTo ? { lte: new Date(query.dateTo) } : {}),
+        ...(query.dateTo   ? { lte: new Date(query.dateTo)   } : {}),
       };
     }
 
-    // Price range
     if (query.priceMin !== undefined || query.priceMax !== undefined) {
       where['ticketPrice'] = {
         ...(query.priceMin !== undefined ? { gte: parseFloat(query.priceMin) } : {}),
@@ -133,14 +119,10 @@ export class EventService {
       };
     }
 
-    return prisma.event.findMany({
-      where,
-      orderBy: { dateTime: 'asc' },
-    });
+    return prisma.event.findMany({ where, orderBy: { dateTime: 'asc' } });
   }
 
   async addSeats(id: string, seats: number) {
-    // Validate seats
     if (!Number.isInteger(seats) || seats <= 0) {
       throw new BadRequestError('Seats to add must be a positive whole number');
     }
@@ -158,9 +140,10 @@ export class EventService {
 
   async getEventById(id: string) {
     const event = await prisma.event.findUnique({ where: { id } });
-    if (!event) {
-      throw new NotFoundError('Event not found');
-    }
+    if (!event) throw new NotFoundError('Event not found');
     return event;
   }
 }
+
+// Re-export so other files can use the validated type
+export type { Category };
