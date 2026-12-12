@@ -12,7 +12,9 @@
     "test:watch": "jest --watch",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "seed": "ts-node scripts/seed.ts",
+    "make-admin": "ts-node scripts/make-admin.ts"
   },
   "keywords": [],
   "author": "",
