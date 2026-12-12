@@ -20,6 +20,11 @@ Thumbs.db
 .idea/
 *.swp
 
+# Large files
+*.mp4
+*.mov
+*.zip
+
 # Logs
 *.log
 npm-debug.log*
