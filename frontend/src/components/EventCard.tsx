@@ -101,7 +101,7 @@ export function EventCard({ event, onBooked }: Props) {
             </div>
             <div className="flex items-center gap-1.5 text-sm font-semibold text-emerald-400">
               <Tag className="w-3.5 h-3.5" />
-              <span>${event.ticketPrice.toFixed(2)}</span>
+              <span>₹{event.ticketPrice.toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function EventCard({ event, onBooked }: Props) {
                 </button>
               </div>
               <span className="text-xs text-gray-500 ml-auto">
-                Total: <span className="text-emerald-400 font-semibold">${(event.ticketPrice * ticketCount).toFixed(2)}</span>
+                Total: <span className="text-emerald-400 font-semibold">₹{(event.ticketPrice * ticketCount).toFixed(2)}</span>
               </span>
             </div>
             <div className="flex gap-2">

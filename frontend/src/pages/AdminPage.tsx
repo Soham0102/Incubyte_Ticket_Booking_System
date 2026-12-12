@@ -93,7 +93,7 @@ export function AdminPage() {
           <p className="text-sm text-gray-400">Avg Ticket Price</p>
           <p className="text-2xl font-bold text-emerald-400 mt-1">
             {events.length > 0
-              ? `$${(events.reduce((s, e) => s + e.ticketPrice, 0) / events.length).toFixed(2)}`
+              ? `₹${(events.reduce((s, e) => s + e.ticketPrice, 0) / events.length).toFixed(2)}`
               : '—'}
           </p>
         </div>
@@ -137,7 +137,7 @@ export function AdminPage() {
                           month: 'short', day: 'numeric', year: 'numeric',
                         })}
                       </td>
-                      <td className="px-4 py-3 text-emerald-400 font-medium">${event.ticketPrice.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-emerald-400 font-medium">₹{event.ticketPrice.toFixed(2)}</td>
                       <td className="px-4 py-3">
                         <span className={event.seatsAvailable === 0 ? 'text-red-400' : 'text-gray-300'}>
                           {event.seatsAvailable}

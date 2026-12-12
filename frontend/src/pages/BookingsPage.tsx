@@ -126,7 +126,7 @@ export function BookingsPage() {
 
                 {/* Price + cancel */}
                 <div className="text-right shrink-0">
-                  <p className="text-xl font-bold text-emerald-400">${booking.totalPrice.toFixed(2)}</p>
+                  <p className="text-xl font-bold text-emerald-400">₹{booking.totalPrice.toFixed(2)}</p>
                   <p className="text-xs text-gray-500 mb-3">Total paid</p>
                   {canCancel(booking) && (
                     <button

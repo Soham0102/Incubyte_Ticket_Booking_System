@@ -152,7 +152,7 @@ export function EventModal({ event, onClose, onSaved }: Props) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">Ticket Price ($) *</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1.5">Ticket Price (₹) *</label>
               <input
                 type="number"
                 required
