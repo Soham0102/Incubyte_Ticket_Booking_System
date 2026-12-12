@@ -252,12 +252,6 @@ The main risk I noticed: AI tends to generate slightly more code than needed. In
 
 ---
 
-## Screenshots
-
-*(Add screenshots of the running application here)*
-
----
-
 ## License
 
-MIT
+ST1206
